@@ -1,3 +1,6 @@
-<div>
-    <!-- I have not failed. I've just found 10,000 ways that won't work. - Thomas Edison -->
+{{-- resources/views/components/alerta.blade.php --}}
+<div class="alerta> {{-- alerta-{{ $tipo }}"> --}} 
+
+    {{-- Esto significa que le voy a enviar otro dato --}}
+    {{ $slot }}
 </div>

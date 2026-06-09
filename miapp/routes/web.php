@@ -23,8 +23,15 @@ Route::get('/productos', function (){
 // Route::get('/productos', 'App\Http\Controllers\ProductoController@index')->name('productos');
 
 // Esta forma tambien es válida, es la que usan en las nuevas versiones
-Route::get('/productos', [ProductoController::class, 'index'])->name('productos');
+Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
 
+Route::get('/productos/create', [ProductoController::class, 'create']);
+
+// A pesar que tenga la misma ruta al ser post es diferente de get por lo que si el formulario
+// es de tipo post ira con esta ruta en vez de la de get
+
+// NOTA: El index y el store siempre van con la misma ruta
+Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
 
 // NOTA: En Laravel es importante en el orden en el que se le ingresen las rutas para que las muestre
 // Ruta todos

@@ -1,3 +1,4 @@
+{{-- El fragmento resources/views/partials/alerta.blade.php: --}}
 <div class="alerta alerta-{{ $tipo }}">
-    {{ $slot }}
+    {{ $mensaje ?? 'Operacion completada.' }}
 </div>

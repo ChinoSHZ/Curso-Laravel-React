@@ -27,6 +27,25 @@ class ProductoController extends Controller
         // otra opción es:
         // return view('productos', ['producto' => $producto]);
 
+    }
+
+    public function create() {
+        return view('productos.create');
+    }
+
+    public function store(Request $request) {
+
+        // dd($request->all());
+
+        // Leer y limpiar datos
+        $nombre = trim($request->input('nombre'));
+        $precio = (float) $request->input('precio', 0);
+
+        // Por ahora: guardar en sesion y redirigir
+        session()->flash('exito',
+            "Producto '$nombre' guardado.");
         
+        // Redirecciona a la página de productos
+        return redirect()->route('productos.index');
     }
 }
