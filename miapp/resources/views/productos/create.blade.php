@@ -1,6 +1,7 @@
 {{-- Vista: resources/views/productos/create.blade.php --}}
 @extends('layouts.app')
 @section('contenido')
+<a href="{{ route('productos.index') }}">Lista de productos</a>
 <form method="POST" action="{{ route('productos.store') }}">
     {{-- Nos evita que falsifiquen el formulario hace que el backend mediante el token
     detecte si es realmente de nuestra página el formulario--}}

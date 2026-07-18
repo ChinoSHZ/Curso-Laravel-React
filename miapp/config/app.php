@@ -65,7 +65,10 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    //'timezone' => 'UTC',
+    
+    // para México
+    'timezone' => 'America/Mexico_City',
 
     /*
     |--------------------------------------------------------------------------

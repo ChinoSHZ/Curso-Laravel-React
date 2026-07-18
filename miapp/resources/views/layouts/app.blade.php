@@ -6,7 +6,6 @@
 </head>
 <body>
     <nav><!-- menú de navegación --></nav>
-    <p>Mensaje general desde el Layout Padre</p>
     <main>
         @yield('contenido')
     </main>

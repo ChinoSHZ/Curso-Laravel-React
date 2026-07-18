@@ -10,21 +10,10 @@
 @section('contenido')
     <h1>Lista de Productos</h1>
 
-    {{-- -------------------------------------------------------------- --}}
-    {{-- Componente de Partials alerta --}}
-    @include('partials.alerta', ['tipo' => 'exito'])
+    <a href="{{ route('productos.create') }}">Crear nuevo producto</a>
 
-    {{-- Se puede incluir lo que nosotros querramos al mensaje --}}
-    @include('partials.alerta', ['tipo' => 'exito', 'mensaje' => 'Mensaje enviado personalizado'])
-    <hr>
-    {{-- -------------------------------------------------------------- --}}
-    {{-- Componente de components alerta --}}
-    {{-- Se le pone x-nombre para que Laravel sepa que es un componente --}}
-    <x-alerta tipo="exito">
-        Producto guardado correctamente.
-    </x-alerta>
-    
-    {{-- -------------------------------------------------------------- --}}
+    {{-- En el layout (mostrar mensajes): --}}
+
     {{-- Mostrar mensajes en el Layout --}}
     @if (session('exito'))
         <div class="alerta exito">
@@ -32,59 +21,14 @@
         </div>
     @endif
 
-    {{--
-    @if (session('error'))
-        <div class="alerta error">
-            ❌ {{ session('error') }}
-        </div>
-    @endif
-    --}}
-
-    {{-- -------------------------------------------------------------- --}}
     {{-- Probando la variable $loop --}}
     @forelse ($productos as $p)
-        <div class="tarjeta {{ $loop->even ? 'par' : 'impar' }}">
-            <span>{{ $loop->even ? 'Par' : 'Impar' }}</span>
-            <span>{{ $loop->iteration }} de {{ $loop->count }}</span>
-            <h2>{{ $p['nombre'] }}</h2>
-            @if ($loop->first)
-                <span class="badge">NUEVO</span>
-            @endif
-            @if ($loop->last)
-                <hr><!-- separador al final -->
-            @endif
+        <div class="tarjeta">
+            <h2>{{ $p['nombre'] }} - {{ $p['precio'] }}</h2>
+
         </div>
     @empty
         <p>No hay productos registrados todavia.</p>
     @endforelse
 
-
-    {{-- -------------------------------------------------------------- --}}
-    {{-- Si se hiciera con un @foreach --}}
-    @if(count($productos) == 0)
-        <p>No hay productos registrados todavia.</p>
-    @else
-        @foreach ($productos as $p)
-            <div>
-                <span>{{ $loop->even ? 'Par' : 'Impar' }}</span>
-                <span>{{ $loop->iteration }} de {{ $loop->count }}</span>
-                <h2>{{ $p['nombre'] }} - {{ $p['precio'] }}</h2>
-            </div>
-        @endforeach
-    @endif            
-
-    {{-- -------------------------------------------------------------- --}}
-    <hr>
-    @foreach ($productos as $p)
-        <div>
-            {{-- Así funciona como una colección al tener el apuntador -> --}}
-            {{--
-            <h2>{{ $p->nombre }}</h2>
-            <p>Precio: ${{ $p->precio }}</p>
-            --}}
-
-            {{-- Como lo pasamos como arreglo se ponen corchetes y el valor que se quiere jalar--}}
-            <h2>{{ $p['nombre'] }} - {{ $p['precio'] }}</h2>
-        </div>
-    @endforeach
 @endsection
