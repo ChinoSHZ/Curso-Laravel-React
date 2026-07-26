@@ -2,44 +2,82 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
 use App\Models\Producto;
 use Illuminate\Http\Request;
 
 class ProductoController extends Controller
 {
     public function index() {
-        
+    
+        /*
+        // Para obtener todos los productos que pertenecen a una categoría
+        $c = Categoria::find(1);
+        // get() obtiene todos los registros como query
+        // se pone productos() para que sepa que es una relación entre modelos
+        dd($c->productos()->get());
+        */
+
+        /*
+        // Para ver las relaciones de productos y etiquetas
+        $p = Producto::find(1);
+        dd($p->etiquetas);
+        */
+
+        /*
         $productos = Producto::all();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // usamos dd() para verificar algo de protected g$uarded en el modelo del producto
-        // dd($productos);
+        // Solución: Eager loading (2 queries)
+        $productos = Producto::with('categoria')->get();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        //------------------------------------------------------------------------------
-        // comprobando como funcionan los metodos del crud con Eloquent
-        //------------------------------------------------------------------------------
-        // Busca un registro en específico y i no lo encuentra regresa un nulo
-        // $p = Producto::find(3);
+        // Para más de una relación con Eager loading
+        $productos = Producto::with(['categoria', 'etiquetas'])->get();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // Busca un registro en específico y si no lo encuentra lanza una excepcion 404 Not Found
-        // $p = Producto::findOrFail(3);
+        // Para hacer que se haga con paginación de 10 en 10
+        $productos = Producto::with(['categoria', 'etiquetas'])->paginate(10);
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // Haciendo filtro con un campo en específico y el valor que debe tener
-        // $p = Producto::where('activo', true)->get();
+        // Para contar cuanto tiene de cada categoría se haría con withCount()
+        $productos = Producto::withCount('categoria')->get();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // Haciendo filtro con una condición en un campo
-        // first() es para traer el primer registro
-        
-        // $p = Producto::where('precio', '<', 5000)->first();
+        // Para ordenar los registros de productos por el nombre
+        $productos = Producto::withCount(['categoria', 'etiquetas'])->orderby('nombre')->get();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // Haciendo filtro con un rango de precio
-        // get() es para traer todos los registros
-        // $p = Producto::whereBetween('precio', [1, 50])->get();
+        // Para ordenar los registros de productos por el precio de manera descendente
+        $productos = Producto::withCount(['categoria', 'etiquetas'])->orderby('precio', 'DESC')->get();
+        foreach ($productos as $p) {
+            echo $p->categoria->nombre;
+            // 1 query extra por cada producto
+        }
 
-        // Trae de 10 productos en 10 productos
-        // $p = Producto::paginate(10);
+        // para detenerlo aquí y ver y entender como funciona
+        dd($productos);
+        */
 
-        // dd($p);
-
+        $productos = Producto::all();
         return view('productos', compact('productos'));
 
     }
@@ -51,38 +89,12 @@ class ProductoController extends Controller
     // store() hace que se guarde el formulario en la base de datos
     public function store(Request $request) {
 
-        // usamos el modelo
-        // $productos = producto::all(); // esto es equivalente a SELECT * FROM productos;
-
-        // para ver si funciona:
-        // dd($productos);
-
-        // dd($request->all());
-
-        // Forma 1: creando el producto, es la forma más compacta con el método create()
         // se le pasa en forma de arreglo los valores de los campos
         $p = Producto::create([
             'nombre' => trim($request->input('nombre')),
             'precio' => $request->input('precio', 0),
+            'descripcion' => $request->descripcion,
         ]);
-
-
-        // la segunda forma es creando el objeto
-        /*
-        $p = new Producto();
-        $p->nombre = trim($request->input('nombre'));
-        $p->precio = $request->input('precio', 0);
-        $p->save();
-        */
-
-        // Los modelos vienen a sustituir para que
-        // ya no hayan este tipo de queriess en el proyecto
-        /// $query = 'INSERT INTO productos (nombre, precio) VALUES (Pizza, 199.0)';
-
-        // ------------------------------------------------------------------------------------
-        // Leer y limpiar datos
-        // $nombre = trim($request->input('nombre'));
-        // $precio = (float) $request->input('precio', 0);
 
         // Por ahora: guardar en sesion y redirigir
         session()->flash('exito', "Producto '$p->nombre' guardado.");
@@ -91,8 +103,32 @@ class ProductoController extends Controller
         return redirect()->route('productos.index');
     }
 
+    public function edit($id) {
+        $producto = Producto::findOrFail($id);
+        return view('productos.edit', compact('producto'));
+    }
+
     // Función para editar un registro que ya esta dado de alta en la base de datos
+    // update() es como el store(), es donde va a caer el request y el id
     public function update(Request $request, $id) {
 
+        // Se obtiene el producto que se va a actualizar, lo colocamos en la instancia $p
+        $p = Producto::findOrFail($id);
+        $p->update([
+            'nombre' => trim($request->nombre),
+            'precio' => (float)$request->precio,
+            'descripcion' => $request->descripcion,
+        ]);
+        return redirect()
+            ->route('productos.index')
+            ->with('exito', 'Actualizado.');
     }
+    
+    public function destroy($id) {
+        Producto::findOrFail($id)->delete();
+        return redirect()
+            ->route('productos.index')
+            ->with('exito', 'Eliminado.');
+    }
+
 }

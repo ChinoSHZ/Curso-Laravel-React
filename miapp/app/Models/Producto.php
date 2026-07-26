@@ -24,4 +24,13 @@ class Producto extends Model
     // para que no se muestre un dato en los formularios
     // protected $guarded = ['id'];
 
+    // Un producto pertenece a una categoría
+    public function categoria()    {
+        return $this->belongsTo(Categoria::class);
+    }
+
+    // Un producto tiene muchas etiquetas
+    public function etiquetas()    {
+        return $this->belongsToMany(Etiqueta::class);
+    }
 }
